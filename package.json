@@ -1,7 +1,7 @@
 {
   "name": "@gestionpratique/gestlok-rental-domain",
-  "version": "0.1.0",
-  "description": "Domain rules for French residential lettings: landlord file completeness, identity and title deed checks, lease and deposit rules, letting fee caps, diagnostics and management mandate assembly.",
+  "version": "1.0.0",
+  "description": "Framework-free domain rules for French residential lettings, served by one factory: owner file completeness, identity and title deed checks, lease, rent, fee and diagnostic rules, GP1 import and the MyNotary management mandate.",
   "license": "MIT",
   "type": "module",
   "main": "dist/index.cjs",
@@ -9,9 +9,14 @@
   "types": "dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     }
   },
   "files": [
@@ -44,9 +49,18 @@
     "prepublishOnly": "npm run check && npm test && npm run build"
   },
   "keywords": [
-    "node",
-    "typescript",
-    "npm-package"
+    "rental",
+    "lettings",
+    "residential-lettings",
+    "property-management",
+    "real-estate",
+    "france",
+    "lease",
+    "management-mandate",
+    "mynotary",
+    "domain-rules",
+    "factory",
+    "typescript"
   ],
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -56,6 +70,10 @@
     "tsup": "^8.5.0",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.58.2",
-    "vitest": "^3.2.4"
+    "vitest": "^3.2.4",
+    "zod": "^4.6.7"
+  },
+  "dependencies": {
+    "pdf-lib": "^1.17.1"
   }
 }

@@ -1,0 +1,220 @@
+{
+  "releveLe": "2026-09-21",
+  "serveur": "api-preprod.mynotary.fr",
+  "types": {
+    "RECORD__PERSONNE__PHYSIQUE": [
+      {
+        "type": "CELIBATAIRE",
+        "label": "Célibataire",
+        "associatedRecordTypes": [],
+        "contractRequired": false
+      },
+      {
+        "type": "DIVORCE",
+        "label": "Divorce",
+        "associatedRecordTypes": [
+          "RECORD__PERSONNE__PHYSIQUE"
+        ],
+        "max": 1,
+        "contractRequired": false
+      },
+      {
+        "type": "MARIAGE",
+        "label": "Mariage",
+        "associatedRecordTypes": [
+          "RECORD__PERSONNE__PHYSIQUE"
+        ],
+        "max": 1,
+        "contractRequired": false
+      },
+      {
+        "type": "PACS",
+        "label": "PACS",
+        "associatedRecordTypes": [
+          "RECORD__PERSONNE__PHYSIQUE"
+        ],
+        "max": 1,
+        "contractRequired": false
+      },
+      {
+        "type": "VEUVAGE",
+        "label": "Veuvage",
+        "associatedRecordTypes": [
+          "RECORD__PERSONNE__PHYSIQUE"
+        ],
+        "max": 1,
+        "contractRequired": false
+      },
+      {
+        "type": "AUCUN_REGIME_PROTECTION",
+        "label": "Capable",
+        "associatedRecordTypes": [],
+        "contractRequired": false
+      },
+      {
+        "type": "CURATELLE",
+        "label": "Curatelle",
+        "associatedRecordTypes": [
+          "RECORD__PERSONNE__PHYSIQUE"
+        ],
+        "max": 99,
+        "contractRequired": false
+      },
+      {
+        "type": "EMANCIPATION",
+        "label": "Emancipation",
+        "associatedRecordTypes": [],
+        "contractRequired": false
+      },
+      {
+        "type": "HABILITATION_FAMILIALE",
+        "label": "Habilitation familliale",
+        "associatedRecordTypes": [
+          "RECORD__PERSONNE__PHYSIQUE"
+        ],
+        "max": 99,
+        "contractRequired": false
+      },
+      {
+        "type": "MANDAT_PROTECTION_FUTURE",
+        "label": "Mandat de protection future",
+        "associatedRecordTypes": [
+          "RECORD__PERSONNE__PHYSIQUE"
+        ],
+        "max": 99,
+        "contractRequired": false
+      },
+      {
+        "type": "MINORITE",
+        "label": "Minorité",
+        "associatedRecordTypes": [
+          "RECORD__PERSONNE__PHYSIQUE"
+        ],
+        "max": 99,
+        "contractRequired": false
+      },
+      {
+        "type": "SAUVEGARDE_JUSTICE",
+        "label": "Sauvegarde de justice",
+        "associatedRecordTypes": [],
+        "contractRequired": false
+      },
+      {
+        "type": "TUTELLE",
+        "label": "Tutelle",
+        "associatedRecordTypes": [
+          "RECORD__PERSONNE__PHYSIQUE"
+        ],
+        "max": 99,
+        "contractRequired": false
+      },
+      {
+        "type": "AUCUN_PROCURATION",
+        "label": "Aucune procuration",
+        "associatedRecordTypes": [],
+        "contractRequired": true
+      },
+      {
+        "type": "PROCURATION",
+        "label": "Procuration",
+        "associatedRecordTypes": [
+          "RECORD__PERSONNE__PHYSIQUE"
+        ],
+        "max": 1,
+        "contractRequired": true
+      }
+    ],
+    "RECORD__PERSONNE__MORALE": [
+      {
+        "type": "REPRESENTATION",
+        "label": "Représentant Légal",
+        "associatedRecordTypes": [
+          "RECORD__PERSONNE__PHYSIQUE"
+        ],
+        "max": 99,
+        "contractRequired": false
+      },
+      {
+        "type": "AUCUN_PROCURATION",
+        "label": "Aucune procuration",
+        "associatedRecordTypes": [],
+        "contractRequired": true
+      },
+      {
+        "type": "PROCURATION",
+        "label": "Procuration",
+        "associatedRecordTypes": [
+          "RECORD__PERSONNE__PHYSIQUE"
+        ],
+        "max": 1,
+        "contractRequired": true
+      }
+    ],
+    "RECORD__BIEN__LOT_HABITATION": [
+      {
+        "type": "AUCUN_LOT_ANNEXE",
+        "label": "Aucun Lot Annexe",
+        "associatedRecordTypes": [],
+        "contractRequired": false
+      },
+      {
+        "type": "LOT_ANNEXE",
+        "label": "Lot Annexe",
+        "associatedRecordTypes": [
+          "RECORD__BIEN__LOT_HORS_HABITATION",
+          "RECORD__BIEN__LOT_HABITATION"
+        ],
+        "max": 99,
+        "contractRequired": false
+      },
+      {
+        "type": "COPROPRIETE",
+        "label": "Copropriété",
+        "associatedRecordTypes": [
+          "RECORD__STRUCTURE__COPROPRIETE"
+        ],
+        "max": 1,
+        "contractRequired": false
+      }
+    ],
+    "RECORD__BIEN__LOT_HORS_HABITATION": [
+      {
+        "type": "AUCUN_LOT_ANNEXE",
+        "label": "Aucun Lot Annexe",
+        "associatedRecordTypes": [],
+        "contractRequired": false
+      },
+      {
+        "type": "LOT_ANNEXE",
+        "label": "Lot Annexe",
+        "associatedRecordTypes": [
+          "RECORD__BIEN__LOT_HORS_HABITATION",
+          "RECORD__BIEN__LOT_HABITATION"
+        ],
+        "max": 99,
+        "contractRequired": false
+      },
+      {
+        "type": "COPROPRIETE",
+        "label": "Copropriété",
+        "associatedRecordTypes": [
+          "RECORD__STRUCTURE__COPROPRIETE"
+        ],
+        "max": 1,
+        "contractRequired": false
+      }
+    ],
+    "RECORD__STRUCTURE__COPROPRIETE": [
+      {
+        "type": "COPROPRIETE",
+        "label": "Copropriété",
+        "associatedRecordTypes": [
+          "RECORD__BIEN__LOT_HORS_HABITATION",
+          "RECORD__BIEN__LOT_HABITATION"
+        ],
+        "max": 99,
+        "contractRequired": false
+      }
+    ]
+  }
+}
