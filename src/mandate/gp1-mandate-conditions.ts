@@ -20,6 +20,7 @@
  */
 
 import {
+  CONFIRMED_MARITAL_LABELS,
   POWER_OF_ATTORNEY_ANSWER_NONE,
   POWER_OF_ATTORNEY_ANSWER_UNDECLARED,
   translateMandateConditions,
@@ -103,8 +104,69 @@ export type Gp1ConditionsContext = {
      * must be settled with the documents open.
      */
     origine?: "acte" | "gp1";
+    /**
+     * The marital status the deed states for this principal, as written, or null when it says nothing. A
+     * natural person the deed is silent about, outside a couple, gets a « Situation maritale » line: without
+     * an answer, the field stays empty at MyNotary (decisions 15 and 16 a).
+     */
+    situationActe?: string | null;
+    /** What GP1 says of this principal's status, shown as a hint on that line, never sent on its own. */
+    situationGp1?: string | null;
+    /** The principal is one of the file's married couple: the couple sends « Marié(e) », no line is asked. */
+    enCouple?: boolean;
   }>;
+  /**
+   * Whether the file holds the landlord's own PNO certificate. False: the agency offers its PNO, and the
+   * « Acceptation par le Mandant de la PNO » answer is asked. Absent: no line is asked.
+   */
+  pnoAuDossier?: boolean;
 };
+
+/* ────────────────────── each principal's marital status ──────────── */
+
+/** The placeholder of a status not answered yet: nothing goes out while it stays. */
+export const MARITAL_STATUS_TO_CONFIRM = "À confirmer";
+
+/**
+ * THE « SITUATION MARITALE » LINE OF A PRINCIPAL THE DEED SAYS NOTHING ABOUT.
+ *
+ * GP1 alone never sends a status (decisions 15 and 16 a: « Célibataire » is its default value). The field
+ * then stayed empty at MyNotary, the one orange question left on the landlord's record. The manager now answers
+ * it on the screen: their answer goes out, GP1's word is only shown as a hint.
+ */
+function maritalStatusCondition(principal: { nom: string; situationGp1?: string | null }) {
+  const gp1 = principal.situationGp1?.trim() || null;
+  return {
+    cle: `situationMaritale:${principal.nom}`,
+    question: `Situation maritale de ${principal.nom}`,
+    reponse: MARITAL_STATUS_TO_CONFIRM,
+    choix: [...Object.values(CONFIRMED_MARITAL_LABELS), MARITAL_STATUS_TO_CONFIRM],
+    origine: "bailleur",
+    precision:
+      "L'acte ne dit rien de sa situation. " +
+      (gp1 ? `GP1 dit « ${gp1} », sans que rien ne le confirme (« Célibataire » est sa valeur par défaut). ` : "") +
+      "Votre réponse part sur sa fiche chez MyNotary ; sans réponse, la case y reste vide.",
+    traduction: { canal: "decision", champ: "situationMaritale", mandant: principal.nom },
+  } satisfies MandateCondition;
+}
+
+/** The placeholder of the PNO answer not asked yet: nothing goes out while it stays. */
+export const PNO_TO_ASK = "À demander au bailleur";
+
+/** THE « ACCEPTATION PAR LE MANDANT DE LA PNO » LINE, when the file holds no PNO certificate of the landlord. */
+function pnoAcceptanceCondition() {
+  return {
+    cle: "pnoAcceptee",
+    question: "Le bailleur accepte-t-il l’assurance propriétaire non occupant (PNO) proposée par l’agence ?",
+    reponse: PNO_TO_ASK,
+    choix: ["Oui", "Non", PNO_TO_ASK],
+    origine: "bailleur",
+    precision:
+      "Le dossier ne contient pas d’attestation PNO du bailleur : le mandat propose celle de l’agence. Sa réponse " +
+      "part chez MyNotary (« Acceptation par le Mandant de la PNO ») ; sans réponse, la case y reste vide.",
+    traduction: { canal: "decision", champ: "pno" },
+  } satisfies MandateCondition;
+}
 
 /* ────────────────────── each principal's legal capacity ──────────── */
 
@@ -581,6 +643,15 @@ export function gp1MandateConditions(terms: AgencyTerms, ctx: Gp1ConditionsConte
     if (i >= 0) conditions.splice(i, 1);
     for (const m of namedPrincipals) conditions.push(powerOfAttorneyCondition(m));
   }
+
+  // ── MARITAL STATUS, one line per natural person the deed says nothing about, outside a couple.
+  for (const m of naturalPersonPrincipals) {
+    if (m.enCouple || (m.situationActe ?? "").trim()) continue;
+    conditions.push(maritalStatusCondition(m));
+  }
+
+  // ── THE PNO OFFER, when the landlord has no certificate of their own in the file.
+  if (ctx.pnoAuDossier === false) conditions.push(pnoAcceptanceCondition());
 
   // ── The company carrying the mandate, per is_bee / is_gest.
   if (ctx.estBee !== null) {

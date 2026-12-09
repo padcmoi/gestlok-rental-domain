@@ -469,6 +469,9 @@ export type DeedLotToMatch = { num: string; nature: string | null; description?:
  * description (« dans le garage, au niveau -1 »). Searching the nature alone
  * would miss the lot.
  */
+/** What GP1 writes in `bien.annexes` to say there is no outbuilding, accents removed and lower-cased. */
+const NO_OUTBUILDING_WORDS = new Set(["non", "aucun", "aucune", "neant", "sans", "sans objet", "sans annexe", "pas d'annexe"]);
+
 export function lotsEntrustedPerGp1(
   lots: DeedLotToMatch[],
   gp1Annexes: string | null,
@@ -488,10 +491,12 @@ export function lotsEntrustedPerGp1(
     return { retenus: [...lots], ecartes: [], introuvables: [] };
   }
 
+  // "non", "aucun", "néant": GP1 SAYS there is no outbuilding, it does not name one called "non". Read as a
+  // word, "non" was an outbuilding nobody found in the deed, and "no annex lot" was never declared (file 3313).
   const words = gp1Annexes
     .split(/[,;/]| et /i)
     .map((m) => stripAccents(m).trim())
-    .filter((m) => m.length >= 3);
+    .filter((m) => m.length >= 3 && !NO_OUTBUILDING_WORDS.has(m));
 
   const kept: DeedLotToMatch[] = [];
   const discarded: DeedLotToMatch[] = [];

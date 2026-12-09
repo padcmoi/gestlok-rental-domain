@@ -660,3 +660,20 @@ describe("⚠⚠ 6587: a provision with eight decimals, and Louise BRUNET twice"
     expect(r.constats.join("\n")).not.toContain("DEUX FOIS");
   });
 });
+
+describe("GP1 saying there is no outbuilding", () => {
+  const isDwelling = (l: { nature: string | null; description?: string }) =>
+    /appartement/i.test(`${l.nature ?? ""} ${l.description ?? ""}`);
+  const ONE_LOT = [{ num: "7", nature: "Appartement T2", description: "au deuxième étage, un Appartement T2" }];
+
+  it("reads « non », « aucune », « néant » as no outbuilding, never as an outbuilding missing from the deed", () => {
+    for (const said of ["non", "Non", "aucune", "Néant", "NON"]) {
+      const r = lotsEntrustedPerGp1(ONE_LOT, said, isDwelling);
+      expect(r.introuvables, said).toEqual([]);
+      expect(
+        r.retenus.map((l) => l.num),
+        said
+      ).toEqual(["7"]);
+    }
+  });
+});

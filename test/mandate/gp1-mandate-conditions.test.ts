@@ -558,3 +558,51 @@ describe("⚠⚠ DECISION 17 (21/09/2026): power of attorney, one line per princ
     expect(translateMandateConditions(TERMS, withoutIt).internes.map((i) => i.cle)).toContain("procurationMandant");
   });
 });
+
+describe("the two answers MyNotary left orange: the marital status and the PNO acceptance", () => {
+  const SILENT = [
+    { nom: "Claire Marie TESTARD", protection: null, societe: false, situationActe: null, situationGp1: "Célibataire" },
+  ];
+
+  it("asks the marital status of a principal the deed says nothing about, GP1's word only as a hint", () => {
+    const line = gp1MandateConditions(TERMS, { ...CTX, mandants: SILENT }).find((c) => c.cle.startsWith("situationMaritale:"));
+    expect(line?.question).toBe("Situation maritale de Claire Marie TESTARD");
+    expect(line?.reponse).toBe("À confirmer");
+    expect(line?.precision).toContain("GP1 dit « Célibataire »");
+    // Not answered: nothing goes out, GP1 alone still sends nothing (decisions 15 and 16 a).
+    expect(translateMandateConditions(TERMS, [line as MandateCondition]).liens.situationMaritale).toEqual([]);
+  });
+
+  it("sends the status the manager answered, as a MyNotary code", () => {
+    const line = gp1MandateConditions(TERMS, { ...CTX, mandants: SILENT }).find((c) => c.cle.startsWith("situationMaritale:"));
+    const t = translateMandateConditions(TERMS, [{ ...(line as MandateCondition), reponse: "Pacsé(e)" }]);
+    expect(t.liens.situationMaritale).toEqual([{ mandant: "Claire Marie TESTARD", situation: "pacse" }]);
+  });
+
+  it("asks nothing when the deed states the status, or for a couple, or for a company", () => {
+    const lines = gp1MandateConditions(TERMS, {
+      ...CTX,
+      mandants: [
+        { nom: "Paul DUBOIS", protection: null, societe: false, situationActe: "Célibataire" },
+        { nom: "Jeanne ROUX", protection: null, societe: false, situationActe: null, enCouple: true },
+        { nom: "SCI DES TILLEULS", protection: null, societe: true, situationActe: null },
+      ],
+    });
+    expect(lines.filter((c) => c.cle.startsWith("situationMaritale:"))).toEqual([]);
+  });
+
+  it("asks the PNO acceptance only when the file holds no PNO certificate of the landlord", () => {
+    expect(gp1MandateConditions(TERMS, CTX).some((c) => c.cle === "pnoAcceptee")).toBe(false);
+    expect(gp1MandateConditions(TERMS, { ...CTX, pnoAuDossier: true }).some((c) => c.cle === "pnoAcceptee")).toBe(false);
+    const line = gp1MandateConditions(TERMS, { ...CTX, pnoAuDossier: false }).find((c) => c.cle === "pnoAcceptee");
+    expect(line?.reponse).toBe("À demander au bailleur");
+    const asked = translateMandateConditions(TERMS, [line as MandateCondition]);
+    expect(asked.decisions.pnoGestlokAdhesion).toBeUndefined();
+    expect(
+      translateMandateConditions(TERMS, [{ ...(line as MandateCondition), reponse: "Oui" }]).decisions.pnoGestlokAdhesion
+    ).toBe(true);
+    expect(
+      translateMandateConditions(TERMS, [{ ...(line as MandateCondition), reponse: "Non" }]).decisions.pnoGestlokAdhesion
+    ).toBe(false);
+  });
+});

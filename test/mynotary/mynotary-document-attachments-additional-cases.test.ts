@@ -313,11 +313,11 @@ describe("⚠⚠ every declared slot exists in the frozen schema of its object",
   };
 
   it("the frozen schemas do carry a documents section", () => {
-    expect(BY_TARGET.personne.size).toBe(70);
+    expect(BY_TARGET.personne.size).toBe(71);
     expect(BY_TARGET.bien.size).toBe(123);
-    // 103 entries on their side, including one duplicated identifier: 102 distinct.
-    expect(BY_TARGET.operation.size).toBe(102);
-    expect(BY_TARGET.societe.size).toBe(25);
+    // Their documents section of the letting operation, as described on 2026-12-09: 105 distinct.
+    expect(BY_TARGET.operation.size).toBe(105);
+    expect(BY_TARGET.societe.size).toBe(26);
   });
 
   it("no unknown slot, on any object", () => {

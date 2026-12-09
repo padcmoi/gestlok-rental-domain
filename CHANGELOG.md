@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-09
+
+The answers MyNotary left empty on a sent mandate, read against the description MyNotary publishes today.
+
+### Added
+
+- A « Situation maritale » line on the GP screen for each natural person the deed says nothing about, outside a couple, and the confirmed status carried to the record and to the single link (`situationConfirmee`, `liens.situationMaritale`) while GP1 alone still sends nothing _(mandate, mynotary)_ (09-12-2026)
+- A « PNO » line on the GP screen when the file holds no PNO certificate of the landlord, its answer sent as « Acceptation par le Mandant de la PNO » (`decisions.pnoGestlokAdhesion`) _(mandate)_ (09-12-2026)
+
+### Changed
+
+- The 8 MyNotary form schemas refreshed from `GET /records/description` and `GET /operations/description` of 09-12-2026 _(mynotary)_ (09-12-2026)
+
+### Fixed
+
+- « Le Mandat de gestion porte sur » goes out as the list MyNotary now expects (`["habitation"]`), instead of a value it dropped _(mynotary)_ (09-12-2026)
+- « Loyer payable mensuellement » (`loyer_paiement_mensuel`) goes out with the monthly rent _(mynotary)_ (09-12-2026)
+- `dpe_mandat_mls`, removed from the property record by MyNotary, is no longer sent: the mandate states the DPE through `dpe_statut` _(mynotary)_ (09-12-2026)
+- « non », « aucune », « néant » in GP1's outbuildings read as no outbuilding, so « aucun lot annexe » is declared for a one-lot deed _(gp1)_ (09-12-2026)
+
 ## [1.0.0] - 2026-12-09
 
 First release: the domain rules of French residential lettings that Parcours PPT kept in its own `@gestlok/metier`
@@ -38,5 +58,6 @@ Template bootstrap.
 
 - First commit
 
+[1.0.1]: https://github.com/padcmoi/gestlok-rental-domain/compare/1.0.0...1.0.1
 [1.0.0]: https://github.com/padcmoi/gestlok-rental-domain/compare/ff30437...1.0.0
 [0.1.0]: https://github.com/padcmoi/gestlok-rental-domain/commit/ff304373fefb38e10a5b270f2b1f2f90694b671e

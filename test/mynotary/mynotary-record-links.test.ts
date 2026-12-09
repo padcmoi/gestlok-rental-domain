@@ -3724,3 +3724,46 @@ describe("⚠⚠ TENTH ROUND: the real 6029, the PELLAN / MOULIN couple", () => 
     expect(sameName.couple).toBeNull();
   });
 });
+
+describe("the deed and GP1 agree there is no annex lot (« non » in GP1)", () => {
+  it("declares « aucun lot annexe » for a one-lot deed", () => {
+    const r = annexLotsDeclaration([{ num: "7", nature: "Appartement T2" }], [], "non");
+    expect(r.confieesParGp1Introuvables).toEqual([]);
+    expect(r.aucun).toBe(true);
+  });
+});
+
+describe("the marital status confirmed on the screen", () => {
+  const SILENT: SubmissionHolder = { prenom: "Claire", nom: "TESTARD", statutMatrimonial: null };
+  const base = {
+    nombreDeDetenteurs: 1,
+    estLeTitulaireGp1: true,
+    coordonnees: null,
+    etatCivilGp1: { situationFamiliale: "Célibataire", nomConjoint: null },
+    couple: null,
+  };
+
+  it("goes onto the record when the deed is silent, GP1's default still never does", () => {
+    const without = submissionPersonRecord({ acte: { detenteurs: [SILENT] } }, SILENT, base);
+    expect(without.fiche.situation_maritale).toBeUndefined();
+    const confirmed = submissionPersonRecord({ acte: { detenteurs: [SILENT] } }, SILENT, {
+      ...base,
+      situationConfirmee: "celibataire",
+    });
+    expect(confirmed.fiche.situation_maritale).toBe("celibataire");
+    expect(confirmed.etatCivil.source).toBe("ecran");
+    expect(confirmed.reserves.some((x) => x.sujet === "situation-ecran")).toBe(true);
+  });
+
+  it("never overrides what the deed states", () => {
+    const stated: SubmissionHolder = { ...SILENT, statutMatrimonial: "Divorcée" };
+    const r = submissionPersonRecord({ acte: { detenteurs: [stated] } }, stated, { ...base, situationConfirmee: "celibataire" });
+    expect(r.fiche.situation_maritale).toBe("divorce");
+  });
+
+  it("declares the single link for a person confirmed single, and nothing for a deed that speaks", () => {
+    expect(maritalStatusLinkToDeclare(SILENT, "celibataire")).toEqual({ lien: "CELIBATAIRE" });
+    expect(maritalStatusLinkToDeclare(SILENT, null)).toMatchObject({ lien: null, motif: "muet" });
+    expect(maritalStatusLinkToDeclare({ statutMatrimonial: "Divorcée" }, "celibataire")).toMatchObject({ lien: null });
+  });
+});

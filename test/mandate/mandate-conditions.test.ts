@@ -142,6 +142,7 @@ describe('the "lien" channel: the answer becomes a link to declare, never a para
     expect(translateMandateConditions(TERMS, mandateConditionsForFile(TERMS, false)).liens).toEqual({
       capaciteJuridique: [],
       procuration: [],
+      situationMaritale: [],
     });
   });
 

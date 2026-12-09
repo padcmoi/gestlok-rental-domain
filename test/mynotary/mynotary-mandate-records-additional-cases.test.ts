@@ -328,7 +328,8 @@ describe("the property record: DPE, tense zone, condominium and rent control", (
     const r = buildMynotaryPropertyRecord(DEED, TAX, DECISIONS_FIXTURE, dpe);
     expect(check(r, PROPERTY, "bien")).toEqual([]);
     expect(r.dpe_details_statut).toBe("oui");
-    expect(r.dpe_mandat_mls).toBe("diag_mls_present");
+    // "Concernant le DPE" left the property record at MyNotary (2026-12): the mandate says it through `dpe_statut`.
+    expect(r.dpe_mandat_mls).toBeUndefined();
     // Two TEXT fields on their side: a bare number would be meaningless on a
     // printed mandate, and never an em dash in a printed value.
     expect(r.dpe_consommation_energetique).toBe("D, 182 kWh/m²/an");
@@ -1067,6 +1068,13 @@ describe("mandate answers that only a particular file triggers", () => {
     expect(check(r, OPERATION_FIXTURE, "mandat")).toEqual([]);
     expect(r.mandat_gestion_partie_commune).toBe("oui");
     expect(r.mandat_gestion_partie_commune_liste).toBe("Charges ascenseurs, Eau froide");
+  });
+
+  it("sends the rental type as the list MyNotary now expects, and the rent as payable monthly", () => {
+    const r = buildMynotaryMandateAnswers(TERMS, DEED, DECISIONS_FIXTURE, TAX, null);
+    expect(r.mandat_gestion_type_location).toEqual(["habitation"]);
+    expect(r.loyer_paiement_mensuel).toBe("oui");
+    expect(check(r, OPERATION_FIXTURE, "mandat")).toEqual([]);
   });
 
   it("the last word to the manager: a cleared value STAYS cleared", () => {

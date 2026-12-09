@@ -709,8 +709,6 @@ export function buildMynotaryPropertyRecord(
   // The energy performance diagnosis.
   if (dpe) {
     setAnswer(r, "dpe_details_statut", "oui");
-    // "Concernant le DPE": the diagnosis is provided with the file.
-    setAnswer(r, "dpe_mandat_mls", "diag_mls_present");
     // Both labels are TEXT fields on their side: a readable line is built rather
     // than a bare number, meaningless on a printed mandate. (Comma-separated: never
     // an em dash in a value printed on the mandate, rule 27.)
@@ -2443,8 +2441,9 @@ export function buildMynotaryMandateAnswers(
   const r: MynotaryAnswers = {};
   const d = decisions;
 
-  // Mandate purpose: our journey only handles residential property.
-  setAnswer(r, "mandat_gestion_type_location", "habitation");
+  // Mandate purpose: our journey only handles residential property. A SELECT_MULTIPLE at MyNotary since
+  // their schema of 2026-12: a bare "habitation" is dropped without a word, the list is kept.
+  setAnswer(r, "mandat_gestion_type_location", ["habitation"]);
 
   // The principal company's documents, when the principal is one.
   if (gp1?.mandantPersonneMorale?.piecesDeposees?.length) {
@@ -2642,6 +2641,8 @@ export function buildMynotaryMandateAnswers(
     setAnswer(r, "mandat_gestion_conditions", "oui");
   }
   setAnswer(r, "loyer_initial", rent);
+  // "Loyer payable mensuellement": the rent this domain knows is a monthly one, by construction.
+  if (rent !== null) setAnswer(r, "loyer_paiement_mensuel", "oui");
   setAnswer(r, "charges_montant", monthlyCharges);
   if (d.typeCharges === "provision" || d.typeCharges === "forfait") {
     setAnswer(r, "charges_modalite", d.typeCharges);

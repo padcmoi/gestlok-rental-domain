@@ -48,7 +48,8 @@ export type MandateConditionSource =
  */
 export type MandateConditionTranslation =
   | { canal: "parametre"; id: string; forme: "nombre" | "texte" }
-  | { canal: "decision"; champ: "dispositifFiscal" | "gli" | "vacance" }
+  | { canal: "decision"; champ: "dispositifFiscal" | "gli" | "vacance" | "pno" }
+  | { canal: "decision"; champ: "situationMaritale"; mandant: string }
   | { canal: "lien"; lien: "AUCUN_REGIME_PROTECTION" | "AUCUN_PROCURATION"; mandant: string }
   | { canal: "interne"; pourquoi: string };
 
@@ -59,6 +60,22 @@ export type MandateConditionTranslation =
  */
 export const POWER_OF_ATTORNEY_ANSWER_NONE = "Aucune (le mandant signe lui-même)";
 export const POWER_OF_ATTORNEY_ANSWER_UNDECLARED = "Ne rien déclarer";
+
+/** The statuses a manager can confirm on the screen, by MyNotary code, as the screen and the record state them. */
+export const CONFIRMED_MARITAL_LABELS: Record<string, string> = {
+  celibataire: "Célibataire",
+  marie: "Marié(e)",
+  pacse: "Pacsé(e)",
+  divorce: "Divorcé(e)",
+  veuf: "Veuf ou veuve",
+};
+
+/** A status confirmed on the screen, as a MyNotary code (or its screen label), or null when it is not one of those. */
+export function confirmedMaritalCode(value: string | null | undefined) {
+  const v = typeof value === "string" ? value.trim() : "";
+  if (Object.hasOwn(CONFIRMED_MARITAL_LABELS, v)) return v;
+  return Object.keys(CONFIRMED_MARITAL_LABELS).find((code) => CONFIRMED_MARITAL_LABELS[code] === v) ?? null;
+}
 
 export type MandateCondition = {
   cle: string;
@@ -165,6 +182,8 @@ export function translateMandateConditions(terms: AgencyTerms, conditions: Manda
     vacanceLocativeSouhaitee?: boolean;
     dispositifFiscal?: boolean;
     dispositifFiscalLequel?: string;
+    /** "Acceptation par le Mandant de la PNO": the landlord's answer to the agency's PNO offer. */
+    pnoGestlokAdhesion?: boolean;
   } = {};
   /**
    * What the answers drive on the LINKS between records (since 15/09/2026).
@@ -177,9 +196,12 @@ export function translateMandateConditions(terms: AgencyTerms, conditions: Manda
   const links: {
     capaciteJuridique: Array<{ mandant: string; declarer: boolean }>;
     procuration: Array<{ mandant: string; declarer: boolean }>;
+    /** Per principal the deed says nothing about: the marital status the manager confirmed, as a MyNotary code. */
+    situationMaritale: Array<{ mandant: string; situation: string }>;
   } = {
     capaciteJuridique: [],
     procuration: [],
+    situationMaritale: [],
   };
 
   const gliAccepted = conditions.find((c) => c.cle === "gliAcceptee")?.reponse.trim();
@@ -216,7 +238,13 @@ export function translateMandateConditions(terms: AgencyTerms, conditions: Manda
     }
 
     if (t.canal === "decision") {
-      if (t.champ === "dispositifFiscal") {
+      if (t.champ === "situationMaritale") {
+        const situation = confirmedMaritalCode(answer);
+        if (situation) links.situationMaritale.push({ mandant: t.mandant, situation });
+      } else if (t.champ === "pno") {
+        if (answer === "Oui") decisions.pnoGestlokAdhesion = true;
+        else if (answer === "Non") decisions.pnoGestlokAdhesion = false;
+      } else if (t.champ === "dispositifFiscal") {
         decisions.dispositifFiscal = answer !== "Non";
         if (answer !== "Non" && answer !== "Oui") decisions.dispositifFiscalLequel = answer;
       } else if (t.champ === "gli") {

@@ -90,7 +90,7 @@ const HOLDER_6963 = { raisonSociale: "SCI HDV" };
 describe("the frozen schema of the legal entity record", () => {
   it("is MyNotary's, recorded with organizationId", () => {
     expect((legalEntitySchema as Schema).type).toBe(MYNOTARY_LEGAL_ENTITY_RECORD_TYPE);
-    expect((legalEntitySchema as Schema).questions.length).toBe(146);
+    expect((legalEntitySchema as Schema).questions.length).toBe(161);
     for (const id of ["personne_morale_denomination", "siren", "representant_nom", "adresse", "email", "telephone"]) {
       expect(LEGAL_ENTITY.has(id)).toBe(true);
     }

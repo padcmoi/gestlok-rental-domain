@@ -27,6 +27,7 @@ import type {
   PropertyTaxSummary,
 } from "../owner-file/owner-file-types";
 import { lotsEntrustedPerGp1, type DeedLotToMatch } from "../gp1/gp1-file-import";
+import { CONFIRMED_MARITAL_LABELS, confirmedMaritalCode } from "../mandate/mandate-conditions";
 import {
   matchCandidateByName,
   indexMatchedByName,
@@ -1027,9 +1028,16 @@ export function nonPrincipalSpouseToDeclare(
  *
  * ⚠ Always from the DEED (`statutMatrimonial`), never from GP1.
  */
-export function maritalStatusLinkToDeclare(holderItem: { statutMatrimonial?: string | null }) {
+export function maritalStatusLinkToDeclare(
+  holderItem: { statutMatrimonial?: string | null },
+  /**
+   * The status the manager confirmed on the screen (a MyNotary code), read only when the deed is silent: a
+   * person confirmed single is then declared single, as a deed saying so would.
+   */
+  confirmedOnScreen?: string | null
+) {
   const statement = (holderItem.statutMatrimonial ?? "").trim() || null;
-  const code = mynotaryMaritalStatusCode(statement);
+  const code = mynotaryMaritalStatusCode(statement) ?? (statement === null ? confirmedMaritalCode(confirmedOnScreen) : null);
   let link: { lien: "CELIBATAIRE" } | { lien: null; motif: "marie" | "autre-situation" | "muet"; enonce: string | null };
   if (code === "celibataire") link = { lien: MYNOTARY_LINK_TYPE.CELIBATAIRE };
   else if (code === "marie") link = { lien: null, motif: "marie", enonce: statement };
@@ -1993,6 +2001,7 @@ export type RecordCaveat = {
    * the document open, an action).
    */
   sujet:
+    | "situation-ecran"
     | "nom"
     | "bande"
     | "date-naissance"
@@ -2489,7 +2498,7 @@ export function unsetGp1MaritalStatusNotice(gp1Statement: string) {
 export type RetainedCivilStatus = {
   /** The MyNotary code (`marie`, `celibataire`...) or null when nothing states it. */
   situation: string | null;
-  source: "couple" | "acte" | "gp1" | null;
+  source: "couple" | "acte" | "gp1" | "ecran" | null;
   /**
    * GP1 and the deed contradict each other: both statements, and the spouse
    * GP1 names if it names one. The deed controls the record; the submission
@@ -2559,6 +2568,12 @@ export function submissionPersonRecord(
      * of 15/09/2026, the father and his son).
      */
     autresDetenteurs?: Array<{ prenom?: string | null; nom?: string | null; nomUsage?: string | null } | null | undefined>;
+    /**
+     * The status the manager confirmed on the screen for this principal (a MyNotary code: `celibataire`,
+     * `marie`, `pacse`, `divorce`, `veuf`). It goes onto the record ONLY when the deed is silent: the deed
+     * still prevails, and GP1 alone still sends nothing (decisions 15 and 16 a), a person answered for it.
+     */
+    situationConfirmee?: string | null;
   }
 ) {
   const idDocuments = submissionIdDocuments(ext);
@@ -2648,6 +2663,16 @@ export function submissionPersonRecord(
   } else if (context.couple) {
     civilStatus = { situationFamiliale: "Marié(e)", nomConjoint: context.couple.nomDeLAutre };
     retained = { situation: "marie", source: "couple", contradiction: null };
+  } else if (deedCode === null && confirmedMaritalCode(context.situationConfirmee)) {
+    // The deed is silent and the manager answered on the screen: their answer goes onto the record, whatever
+    // GP1 says. No spouse is named from it: a marriage confirmed without a name leaves the spouse to enter.
+    const confirmed = confirmedMaritalCode(context.situationConfirmee) as string;
+    civilStatus = { situationFamiliale: CONFIRMED_MARITAL_LABELS[confirmed], nomConjoint: null };
+    retained = { situation: confirmed, source: "ecran", contradiction: null };
+    caveats.push({
+      sujet: "situation-ecran",
+      texte: `Situation maritale de ${who} confirmée sur l'écran : « ${CONFIRMED_MARITAL_LABELS[confirmed]} » (l'acte n'en dit rien).`,
+    });
   } else if (!context.estLeTitulaireGp1) {
     // Outside a couple and not the title holder: GP1's civil status does not
     // apply, the deed stays (and the spouse the deed names goes onto the record).
