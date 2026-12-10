@@ -35,7 +35,7 @@ import type {
 } from "../owner-file/owner-file-types";
 import type { ExtractedIdentityDocument, ExtractedBankDetails } from "../documents/extracted-document-types";
 import { rentalTaxSchemeDescriptionForMyNotary } from "../property/rental-tax-schemes";
-import { groupInsuranceContractFor } from "../mandate/mandate-conditions";
+import { CONFIRMED_MARITAL_LABELS, groupInsuranceContractFor } from "../mandate/mandate-conditions";
 import { agencyLettingFees, agencyLettingFeesFromGp1, worksSpendingCap } from "../mandate/agency-mandate-terms";
 import type { AgencyTerms } from "../agencies/agency-terms";
 import { mandateSecurityDeposit } from "../lease/security-deposit";
@@ -1229,6 +1229,40 @@ function appearanceSegments(citation: string) {
     if (last) segments.push(last);
   }
   return segments;
+}
+
+/**
+ * THE MARITAL STATUS THE DEED'S APPEARANCE CLAUSE STATES FOR THIS HOLDER, as a screen label (« Célibataire »,
+ * « Marié(e) », « Pacsé(e) », « Divorcé(e) », « Veuf ou veuve »), or null.
+ *
+ * File 3313 (10/12/2026): the clause reads « Madame Mélanie Marie Simone GODIN, [...] Née à TOULON [...].
+ * Célibataire. » while the reading left the holder's `statutMatrimonial` empty, and the record went out without a
+ * marital status although the deed states one.
+ *
+ * The clause is cut into appearance segments (`appearanceSegments`). A segment belongs to this holder when it names
+ * them, or follows one that does with no title opening someone else's appearance in between. The holder's own names
+ * are taken out before the status is read: « Marie », a first name, is not « mariée ». The segments of this holder
+ * that state a status must all give the same one: none, or two different ones, give null.
+ */
+export function maritalStatusInDeedQuote(citation: string | null | undefined, holder: NamedSpouse) {
+  if (!citation?.trim() || !(nameWords(holder.nom).length || nameWords(holder.nomUsage).length)) return null;
+  const OPENS = /(?:^|\s)(?:monsieur|madame|mademoiselle|mr\.?|mme\.?|mlle\.?)\s+[a-z]/;
+  const ownNames = new Set([holder.prenom, holder.nom, holder.nomUsage].flatMap((n) => nameWords(n)));
+  const withoutOwnNames = (seg: string) =>
+    normalizeStatement(seg)
+      .split(/([^a-z0-9]+)/)
+      .map((w) => (ownNames.has(w.toUpperCase()) ? " " : w))
+      .join("");
+  let mine = false;
+  const codes = new Set<string>();
+  for (const seg of appearanceSegments(citation)) {
+    if (statementNamesPerson(seg, holder)) mine = true;
+    else if (OPENS.test(alignedCopy(seg))) mine = false;
+    const code = mine ? mynotaryMaritalStatusCode(withoutOwnNames(seg)) : null;
+    if (code) codes.add(code);
+  }
+  const [code] = codes;
+  return codes.size === 1 && code ? (CONFIRMED_MARITAL_LABELS[code] ?? null) : null;
 }
 
 /**

@@ -54,6 +54,7 @@ import { mrzConfirmedBirthDate, readMrzExpiry, readMrzName, verifyMrz } from "..
 import { splitDwellingAndAnnexLots } from "./mynotary-lot-records";
 import {
   mynotaryMaritalStatusCode,
+  maritalStatusInDeedQuote,
   spouseIsAlreadyPrincipal,
   buildMynotaryPropertyRecord,
   buildNaturalPersonRecord,
@@ -1445,7 +1446,7 @@ function sameCardDesignated(
 }
 
 export function submissionHolders(
-  deed: { detenteurs?: unknown } | null | undefined,
+  deed: { detenteurs?: unknown; citationAcquereur?: unknown } | null | undefined,
   gp1:
     | {
         coBailleurs?: Gp1CoLandlord[] | null;
@@ -1460,8 +1461,17 @@ export function submissionHolders(
    */
   idDocuments?: Array<Record<string, unknown>> | null
 ) {
+  const quote = typeof deed?.citationAcquereur === "string" ? deed.citationAcquereur : null;
+  // A natural person whose status field the reading left empty takes the one the appearance clause states for them
+  // (file 3313, 10/12/2026): the deed states it, it is the deed's word.
   const deedHolders: SubmissionHolder[] = Array.isArray(deed?.detenteurs)
-    ? (deed.detenteurs as SubmissionHolder[]).filter((d) => !!d && typeof d === "object")
+    ? (deed.detenteurs as SubmissionHolder[])
+        .filter((d) => !!d && typeof d === "object")
+        .map((d) => {
+          if ((d.statutMatrimonial ?? "").trim() || isCorporateDeedHolder(d)) return d;
+          const fromQuote = maritalStatusInDeedQuote(quote, d);
+          return fromQuote ? { ...d, statutMatrimonial: fromQuote } : d;
+        })
     : [];
   const coLandlords: Gp1CoLandlord[] = Array.isArray(gp1?.coBailleurs) ? gp1.coBailleurs : [];
   const idCards = Array.isArray(idDocuments) ? idDocuments : [];

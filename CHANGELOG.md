@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.3] - 2026-12-10
+
+The marital status the deed states in its appearance clause reaches the record.
+
+### Added
+
+- `maritalStatusInDeedQuote(citation, holder)`: the status the deed's appearance clause (`citationAcquereur`) states for a holder, as a screen label, the holder's own names taken out first (« Marie », a first name, is not « mariée ») _(mynotary)_ (10-12-2026)
+
+### Fixed
+
+- A holder whose status field the reading left empty takes the status the appearance clause states for them (« Célibataire. » on its own line): the record and the single link no longer go out without a marital status the deed gives _(mynotary)_ (10-12-2026)
+
 ## [1.0.2] - 2026-12-10
 
 The PNO goes out « oui » on every mandate.
@@ -70,6 +82,7 @@ Template bootstrap.
 
 - First commit
 
+[1.0.3]: https://github.com/padcmoi/gestlok-rental-domain/compare/1.0.2...1.0.3
 [1.0.2]: https://github.com/padcmoi/gestlok-rental-domain/compare/1.0.1...1.0.2
 [1.0.1]: https://github.com/padcmoi/gestlok-rental-domain/compare/1.0.0...1.0.1
 [1.0.0]: https://github.com/padcmoi/gestlok-rental-domain/compare/ff30437...1.0.0
