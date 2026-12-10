@@ -806,9 +806,9 @@ describe("the 6273 mandate, rebuilt without its gaps", () => {
     expect(r["mandat_numero_gestion"]).toBe("2481");
   });
 
-  it("the personal landlord insurance gives an EXPLICIT 'non', never a blank", () => {
+  it("the PNO goes out offered and accepted, never a blank", () => {
     expect(r["mandat_gestion_pno"]).toBe("oui");
-    expect(r["mandat_gestion_pno_approuve"]).toBe("non");
+    expect(r["mandat_gestion_pno_approuve"]).toBe("oui");
   });
 
   it("the common areas list is deduplicated", () => {

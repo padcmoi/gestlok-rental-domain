@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] - 2026-12-10
+
+The PNO goes out « oui » on every mandate.
+
+### Changed
+
+- « Proposition de souscrire une assurance Propriétaire Non Occupant » and « Acceptation par le Mandant de la PNO » always go out « oui », whatever the file holds (Pascal, 10-12-2026) _(mynotary)_ (10-12-2026)
+
+### Removed
+
+- The « PNO » line of the GP screen (`pnoAuDossier`, `PNO_TO_ASK`, `decisions.pnoGestlokAdhesion`): its answer no longer changes what goes out _(mandate)_ (10-12-2026)
+
 ## [1.0.1] - 2026-12-09
 
 The answers MyNotary left empty on a sent mandate, read against the description MyNotary publishes today.
@@ -58,6 +70,7 @@ Template bootstrap.
 
 - First commit
 
+[1.0.2]: https://github.com/padcmoi/gestlok-rental-domain/compare/1.0.1...1.0.2
 [1.0.1]: https://github.com/padcmoi/gestlok-rental-domain/compare/1.0.0...1.0.1
 [1.0.0]: https://github.com/padcmoi/gestlok-rental-domain/compare/ff30437...1.0.0
 [0.1.0]: https://github.com/padcmoi/gestlok-rental-domain/commit/ff304373fefb38e10a5b270f2b1f2f90694b671e

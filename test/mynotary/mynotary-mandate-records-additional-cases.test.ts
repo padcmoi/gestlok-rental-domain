@@ -1097,27 +1097,17 @@ describe("mandate answers that only a particular file triggers", () => {
     expect(r.loue_actuellement_bail_duree).toBe("36 mois");
   });
 
-  it("PNO not set at all, and the personal certificate already in the file", () => {
-    // No question to the landlord, no agency offer: nothing is sent.
-    const silent = buildMynotaryMandateAnswers(
-      TERMS,
-      DEED,
-      { ...DECISIONS_FIXTURE, pnoSouscrite: null, pnoGestlokAdhesion: false },
-      TAX,
-      null
-    );
-    expect(silent.mandat_gestion_pno).toBeUndefined();
-    // Already insured: an EXPLICIT "non", not an empty box their template would
-    // print as "le Mandant a refusé de souscrire".
-    const insured = buildMynotaryMandateAnswers(
-      TERMS,
-      DEED,
-      { ...DECISIONS_FIXTURE, pnoSouscrite: true, pnoGestlokAdhesion: false },
-      TAX,
-      null
-    );
-    expect(insured.mandat_gestion_pno).toBe("oui");
-    expect(insured.mandat_gestion_pno_approuve).toBe("non");
+  it("the PNO is always offered and accepted, whatever the file says of it", () => {
+    for (const pno of [
+      { pnoSouscrite: null, pnoGestlokAdhesion: false },
+      { pnoSouscrite: true, pnoGestlokAdhesion: false },
+      { pnoSouscrite: false, pnoGestlokAdhesion: false },
+      { pnoSouscrite: false, pnoGestlokAdhesion: true },
+    ]) {
+      const r = buildMynotaryMandateAnswers(TERMS, DEED, { ...DECISIONS_FIXTURE, ...pno }, TAX, null);
+      expect(r.mandat_gestion_pno).toBe("oui");
+      expect(r.mandat_gestion_pno_approuve).toBe("oui");
+    }
   });
 
   it("without rent or charges, no letting term is asserted", () => {

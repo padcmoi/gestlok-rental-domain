@@ -2611,16 +2611,10 @@ export function buildMynotaryMandateAnswers(
       setAnswer(r, "mandat_gestion_assurance_gli_complementaire_taux", contract.honorairesContratTtc);
     }
   }
-  if (d.pnoSouscrite !== null || d.pnoGestlokAdhesion) {
-    setAnswer(r, "mandat_gestion_pno", "oui");
-    // THE EMPTY FIELD PRINTED "le Mandant a refusé de souscrire" (audit
-    // 2026-08-25): `pnoGestlokAdhesion` only exists in the standalone journey, so
-    // the GP module left the box empty and the MyNotary template picked "refused".
-    // When a personal PNO certificate is in the file (pnoSouscrite), the answer is
-    // an EXPLICIT "non": the landlord is already insured, and the mandate then
-    // requires a copy of the certificate, which the file holds.
-    setAnswer(r, "mandat_gestion_pno_approuve", yesNo(d.pnoGestlokAdhesion) ?? (d.pnoSouscrite === true ? "non" : null));
-  }
+  // THE PNO IS ALWAYS « OUI » (Pascal, 10/12/2026): the agency's PNO is offered on every mandate and the landlord
+  // accepts it, whether or not the file holds a certificate of their own.
+  setAnswer(r, "mandat_gestion_pno", "oui");
+  setAnswer(r, "mandat_gestion_pno_approuve", "oui");
 
   // Tax scheme (data ONLY the landlord knows).
   if (d.dispositifFiscal !== null && d.dispositifFiscal !== undefined) {

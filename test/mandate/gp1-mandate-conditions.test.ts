@@ -591,18 +591,7 @@ describe("the two answers MyNotary left orange: the marital status and the PNO a
     expect(lines.filter((c) => c.cle.startsWith("situationMaritale:"))).toEqual([]);
   });
 
-  it("asks the PNO acceptance only when the file holds no PNO certificate of the landlord", () => {
+  it("never asks the PNO acceptance: the PNO is always « oui »", () => {
     expect(gp1MandateConditions(TERMS, CTX).some((c) => c.cle === "pnoAcceptee")).toBe(false);
-    expect(gp1MandateConditions(TERMS, { ...CTX, pnoAuDossier: true }).some((c) => c.cle === "pnoAcceptee")).toBe(false);
-    const line = gp1MandateConditions(TERMS, { ...CTX, pnoAuDossier: false }).find((c) => c.cle === "pnoAcceptee");
-    expect(line?.reponse).toBe("À demander au bailleur");
-    const asked = translateMandateConditions(TERMS, [line as MandateCondition]);
-    expect(asked.decisions.pnoGestlokAdhesion).toBeUndefined();
-    expect(
-      translateMandateConditions(TERMS, [{ ...(line as MandateCondition), reponse: "Oui" }]).decisions.pnoGestlokAdhesion
-    ).toBe(true);
-    expect(
-      translateMandateConditions(TERMS, [{ ...(line as MandateCondition), reponse: "Non" }]).decisions.pnoGestlokAdhesion
-    ).toBe(false);
   });
 });

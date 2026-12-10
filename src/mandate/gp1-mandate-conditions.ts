@@ -115,11 +115,6 @@ export type Gp1ConditionsContext = {
     /** The principal is one of the file's married couple: the couple sends « Marié(e) », no line is asked. */
     enCouple?: boolean;
   }>;
-  /**
-   * Whether the file holds the landlord's own PNO certificate. False: the agency offers its PNO, and the
-   * « Acceptation par le Mandant de la PNO » answer is asked. Absent: no line is asked.
-   */
-  pnoAuDossier?: boolean;
 };
 
 /* ────────────────────── each principal's marital status ──────────── */
@@ -147,24 +142,6 @@ function maritalStatusCondition(principal: { nom: string; situationGp1?: string 
       (gp1 ? `GP1 dit « ${gp1} », sans que rien ne le confirme (« Célibataire » est sa valeur par défaut). ` : "") +
       "Votre réponse part sur sa fiche chez MyNotary ; sans réponse, la case y reste vide.",
     traduction: { canal: "decision", champ: "situationMaritale", mandant: principal.nom },
-  } satisfies MandateCondition;
-}
-
-/** The placeholder of the PNO answer not asked yet: nothing goes out while it stays. */
-export const PNO_TO_ASK = "À demander au bailleur";
-
-/** THE « ACCEPTATION PAR LE MANDANT DE LA PNO » LINE, when the file holds no PNO certificate of the landlord. */
-function pnoAcceptanceCondition() {
-  return {
-    cle: "pnoAcceptee",
-    question: "Le bailleur accepte-t-il l’assurance propriétaire non occupant (PNO) proposée par l’agence ?",
-    reponse: PNO_TO_ASK,
-    choix: ["Oui", "Non", PNO_TO_ASK],
-    origine: "bailleur",
-    precision:
-      "Le dossier ne contient pas d’attestation PNO du bailleur : le mandat propose celle de l’agence. Sa réponse " +
-      "part chez MyNotary (« Acceptation par le Mandant de la PNO ») ; sans réponse, la case y reste vide.",
-    traduction: { canal: "decision", champ: "pno" },
   } satisfies MandateCondition;
 }
 
@@ -649,9 +626,6 @@ export function gp1MandateConditions(terms: AgencyTerms, ctx: Gp1ConditionsConte
     if (m.enCouple || (m.situationActe ?? "").trim()) continue;
     conditions.push(maritalStatusCondition(m));
   }
-
-  // ── THE PNO OFFER, when the landlord has no certificate of their own in the file.
-  if (ctx.pnoAuDossier === false) conditions.push(pnoAcceptanceCondition());
 
   // ── The company carrying the mandate, per is_bee / is_gest.
   if (ctx.estBee !== null) {

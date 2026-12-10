@@ -48,7 +48,7 @@ export type MandateConditionSource =
  */
 export type MandateConditionTranslation =
   | { canal: "parametre"; id: string; forme: "nombre" | "texte" }
-  | { canal: "decision"; champ: "dispositifFiscal" | "gli" | "vacance" | "pno" }
+  | { canal: "decision"; champ: "dispositifFiscal" | "gli" | "vacance" }
   | { canal: "decision"; champ: "situationMaritale"; mandant: string }
   | { canal: "lien"; lien: "AUCUN_REGIME_PROTECTION" | "AUCUN_PROCURATION"; mandant: string }
   | { canal: "interne"; pourquoi: string };
@@ -182,8 +182,6 @@ export function translateMandateConditions(terms: AgencyTerms, conditions: Manda
     vacanceLocativeSouhaitee?: boolean;
     dispositifFiscal?: boolean;
     dispositifFiscalLequel?: string;
-    /** "Acceptation par le Mandant de la PNO": the landlord's answer to the agency's PNO offer. */
-    pnoGestlokAdhesion?: boolean;
   } = {};
   /**
    * What the answers drive on the LINKS between records (since 15/09/2026).
@@ -241,9 +239,6 @@ export function translateMandateConditions(terms: AgencyTerms, conditions: Manda
       if (t.champ === "situationMaritale") {
         const situation = confirmedMaritalCode(answer);
         if (situation) links.situationMaritale.push({ mandant: t.mandant, situation });
-      } else if (t.champ === "pno") {
-        if (answer === "Oui") decisions.pnoGestlokAdhesion = true;
-        else if (answer === "Non") decisions.pnoGestlokAdhesion = false;
       } else if (t.champ === "dispositifFiscal") {
         decisions.dispositifFiscal = answer !== "Non";
         if (answer !== "Non" && answer !== "Oui") decisions.dispositifFiscalLequel = answer;
