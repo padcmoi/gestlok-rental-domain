@@ -1,6 +1,6 @@
 {
   "name": "@gestionpratique/gestlok-rental-domain",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Framework-free domain rules for French residential lettings, served by one factory: owner file completeness, identity and title deed checks, lease, rent, fee and diagnostic rules, GP1 import and the MyNotary management mandate.",
   "license": "MIT",
   "type": "module",

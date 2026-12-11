@@ -10,7 +10,7 @@
 import { describe, expect, it } from "vitest";
 import { TERMS, DEFAULT_MANDATE_CONDITIONS } from "../fixtures/agency-terms";
 import operationSchema from "../../src/mynotary/schemas/letting-operation.json";
-import { translateMandateConditions, type MandateCondition } from "../../src/mandate/mandate-conditions";
+import { translateMandateConditions, unansweredMandateConditions, type MandateCondition } from "../../src/mandate/mandate-conditions";
 import {
   gp1MandateConditions,
   inventoryInclusionFromFeeLabel,
@@ -571,6 +571,15 @@ describe("the two answers MyNotary left orange: the marital status and the PNO a
     expect(line?.precision).toContain("GP1 dit « Célibataire »");
     // Not answered: nothing goes out, GP1 alone still sends nothing (decisions 15 and 16 a).
     expect(translateMandateConditions(TERMS, [line as MandateCondition]).liens.situationMaritale).toEqual([]);
+  });
+
+  it("blocks the mandate while the status stays unanswered, and no longer once it is answered", () => {
+    const line = gp1MandateConditions(TERMS, { ...CTX, mandants: SILENT }).find((c) => c.cle.startsWith("situationMaritale:"));
+    expect(line?.bloquant).toBe(true);
+    expect(line?.precision).toContain("le mandat ne part pas sans elle");
+    const blocking = (l: MandateCondition) => unansweredMandateConditions([l]).filter((c) => c.bloquant);
+    expect(blocking(line as MandateCondition)).toHaveLength(1);
+    expect(blocking({ ...(line as MandateCondition), reponse: "Célibataire" })).toEqual([]);
   });
 
   it("sends the status the manager answered, as a MyNotary code", () => {

@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.4] - 2026-12-11
+
+A mandate no longer leaves with the marital status of a principal unanswered.
+
+### Fixed
+
+- The « Situation maritale » question of a principal the deed says nothing about is blocking: left « À confirmer », the send stays locked, where the mandate used to leave with the field empty at MyNotary and stop at 99 % (file 4121) _(mandate)_ (11-12-2026)
+
 ## [1.0.3] - 2026-12-10
 
 The marital status the deed states in its appearance clause reaches the record.

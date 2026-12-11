@@ -128,6 +128,9 @@ export const MARITAL_STATUS_TO_CONFIRM = "À confirmer";
  * GP1 alone never sends a status (decisions 15 and 16 a: « Célibataire » is its default value). The field
  * then stayed empty at MyNotary, the one orange question left on the landlord's record. The manager now answers
  * it on the screen: their answer goes out, GP1's word is only shown as a hint.
+ *
+ * BLOCKING: a mandate never leaves with this question unanswered. Left « À confirmer », the field stayed empty at
+ * MyNotary and the mandate stopped at 99 % (file 4121, 11-12-2026).
  */
 function maritalStatusCondition(principal: { nom: string; situationGp1?: string | null }) {
   const gp1 = principal.situationGp1?.trim() || null;
@@ -137,10 +140,11 @@ function maritalStatusCondition(principal: { nom: string; situationGp1?: string 
     reponse: MARITAL_STATUS_TO_CONFIRM,
     choix: [...Object.values(CONFIRMED_MARITAL_LABELS), MARITAL_STATUS_TO_CONFIRM],
     origine: "bailleur",
+    bloquant: true,
     precision:
       "L'acte ne dit rien de sa situation. " +
       (gp1 ? `GP1 dit « ${gp1} », sans que rien ne le confirme (« Célibataire » est sa valeur par défaut). ` : "") +
-      "Votre réponse part sur sa fiche chez MyNotary ; sans réponse, la case y reste vide.",
+      "Votre réponse part sur sa fiche chez MyNotary ; le mandat ne part pas sans elle.",
     traduction: { canal: "decision", champ: "situationMaritale", mandant: principal.nom },
   } satisfies MandateCondition;
 }
