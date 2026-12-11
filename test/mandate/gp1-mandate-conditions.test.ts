@@ -10,7 +10,11 @@
 import { describe, expect, it } from "vitest";
 import { TERMS, DEFAULT_MANDATE_CONDITIONS } from "../fixtures/agency-terms";
 import operationSchema from "../../src/mynotary/schemas/letting-operation.json";
-import { translateMandateConditions, unansweredMandateConditions, type MandateCondition } from "../../src/mandate/mandate-conditions";
+import {
+  translateMandateConditions,
+  unansweredMandateConditions,
+  type MandateCondition,
+} from "../../src/mandate/mandate-conditions";
 import {
   gp1MandateConditions,
   inventoryInclusionFromFeeLabel,
