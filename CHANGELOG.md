@@ -13,6 +13,10 @@ A mandate no longer leaves with the marital status of a principal unanswered.
 
 - The « Situation maritale » question of a principal the deed says nothing about is blocking: left « À confirmer », the send stays locked, where the mandate used to leave with the field empty at MyNotary and stop at 99 % (file 4121) _(mandate)_ (11-12-2026)
 
+### Changed
+
+- Built with tsup 9.0.0 and tested with vitest 5.1.2: `npm audit` at zero vulnerabilities; the JavaScript is byte for byte the same, the type declarations name their type exports in `export type { … }` _(build)_ (11-12-2026)
+
 ## [1.0.3] - 2026-12-10
 
 The marital status the deed states in its appearance clause reaches the record.
